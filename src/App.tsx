@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import CompanySite from "./pages/CompanySite";
 import Dashboard from "./pages/Dashboard";
 import Training from "./pages/Training";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
               <Route path="/c/:slug" element={<CompanySite />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/training" element={<Training />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

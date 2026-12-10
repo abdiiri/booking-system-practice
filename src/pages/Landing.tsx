@@ -15,7 +15,7 @@ const features = [
 ];
 
 const Landing = () => {
-  const { user, memberships, signOut } = useAuth();
+  const { user, memberships, signOut, isPlatformAdmin } = useAuth();
   return (
     <div className="min-h-screen bg-background">
       <section className="hero-bg text-white">
@@ -24,6 +24,7 @@ const Landing = () => {
           <div className="flex items-center gap-3">
             <Link to="/training" className="text-sm text-white/80 hover:text-white">Training</Link>
             {user ? (<>
+              {isPlatformAdmin && <Link to="/admin"><Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">Platform admin</Button></Link>}
               {memberships.length > 0 && <Link to="/dashboard"><Button size="sm" variant="secondary">Dashboard</Button></Link>}
               <Button size="sm" variant="ghost" className="text-white" onClick={signOut}>Sign out</Button>
             </>) : <Link to="/auth"><Button size="sm" variant="secondary">Sign in</Button></Link>}

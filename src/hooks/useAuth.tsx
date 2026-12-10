@@ -7,12 +7,12 @@ export interface Company {
   id: string; slug: string; name: string; tagline: string | null; about: string | null; logo_url: string | null;
   primary_color: string; secondary_color: string; accent_color: string;
   phone: string | null; email: string | null; address: string | null; whatsapp: string | null;
-  ticket_terms?: string | null;
+  ticket_terms?: string | null; is_active?: boolean;
 }
 export interface Membership { role: Role; company: Company }
 
 interface Ctx {
-  user: User | null; loading: boolean; memberships: Membership[];
+  user: User | null; loading: boolean; memberships: Membership[]; isPlatformAdmin: boolean;
   signIn: (e: string, p: string) => Promise<{ error: Error | null }>;
   signUp: (e: string, p: string, name: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>; refresh: () => Promise<void>;
@@ -23,9 +23,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
 
   const load = useCallback(async (uid?: string) => {
-    if (!uid) { setMemberships([]); return; }
+    if (!uid) { setMemberships([]); setIsPlatformAdmin(false); return; }
+    supabase.rpc('is_platform_admin').then(({ data, error }) => setIsPlatformAdmin(!error && data === true));
     const { data } = await supabase.from('company_members').select('role, company:companies(*)').eq('user_id', uid);
     setMemberships(((data as unknown as Membership[]) || []).filter((m) => m.company));
   }, []);
@@ -39,12 +41,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [load]);
 
   const value: Ctx = {
-    user, loading, memberships,
+    user, loading, memberships, isPlatformAdmin,
     signIn: async (email, password) => ({ error: (await supabase.auth.signInWithPassword({ email, password })).error }),
     signUp: async (email, password, name) => ({
       error: (await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } } })).error,
     }),
-    signOut: async () => { await supabase.auth.signOut(); setMemberships([]); },
+    signOut: async () => { await supabase.auth.signOut(); setMemberships([]); setIsPlatformAdmin(false); },
     refresh: () => load(user?.id),
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

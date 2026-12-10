@@ -54,6 +54,11 @@ const CompanySite = () => {
 
   if (co === undefined) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
   if (!co) return <NotFound />;
+  if (co.is_active === false) return (
+    <div className="min-h-screen grid place-items-center bg-muted/30 p-6 text-center"><div className="max-w-md space-y-2">
+      <h1 className="text-3xl">{co.name}</h1><p className="text-muted-foreground">This website is temporarily unavailable. Please check back later.</p>
+      <Link to="/" className="text-primary underline text-sm">Go to SkyDesk</Link></div></div>
+  );
 
   const send = async () => {
     if (!form.name || !form.email || !form.phone) return toast.error('Name, email and phone are required');

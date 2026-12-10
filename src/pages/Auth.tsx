@@ -13,15 +13,16 @@ import { PLATFORM_NAME } from '@/lib/brand';
 const Auth = () => {
   const [params] = useSearchParams();
   const nav = useNavigate();
-  const { user, memberships, signIn, signUp, refresh } = useAuth();
+  const { user, memberships, signIn, signUp, refresh, isPlatformAdmin } = useAuth();
   const [tab, setTab] = useState(params.get('mode') === 'company' ? 'company' : params.get('mode') === 'student' ? 'student' : 'signin');
   const [f, setF] = useState({ email: '', password: '', name: '', company: '', slug: '', code: '' });
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
+    if (user && isPlatformAdmin && tab === 'signin') { nav('/admin'); return; }
     if (user && memberships.length && tab === 'signin') nav(memberships.some((m) => m.role !== 'student') ? '/dashboard' : '/training');
-  }, [user, memberships, tab, nav]);
+  }, [user, memberships, isPlatformAdmin, tab, nav]);
 
   const go = async (kind: 'signin' | 'company' | 'student') => {
     setBusy(true);

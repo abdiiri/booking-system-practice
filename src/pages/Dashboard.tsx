@@ -43,8 +43,9 @@ const Branding = ({ company, onSaved }: { company: Company; onSaved: () => void 
   const set = (k: keyof Company) => (e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setC({ ...c, [k]: e.target.value });
   useBrand(c);
   const save = async () => {
-    const { id, slug, ...rest } = c;
-    const { error } = await supabase.from('companies').update(rest).eq('id', id);
+    const fields = ['name', 'tagline', 'about', 'logo_url', 'primary_color', 'secondary_color', 'accent_color', 'phone', 'email', 'address', 'whatsapp', 'ticket_terms'] as const;
+    const payload = Object.fromEntries(fields.map((k) => [k, (c as any)[k] ?? null]));
+    const { error } = await supabase.from('companies').update(payload).eq('id', c.id);
     if (error) return toast.error(error.message);
     toast.success('Branding saved'); onSaved();
   };
@@ -101,6 +102,12 @@ const Dashboard = () => {
   if (!user) return <Navigate to="/auth" replace />;
   if (!m) return <Navigate to="/auth?mode=company" replace />;
   const co = m.company, isAdmin = m.role === 'owner' || m.role === 'admin';
+  if (co.is_active === false) return (
+    <div className="min-h-screen grid place-items-center bg-muted/30 p-6"><div className="max-w-md text-center rounded-2xl border bg-card p-8 space-y-3">
+      <h1 className="text-2xl">Account suspended</h1>
+      <p className="text-sm text-muted-foreground">{co.name} has been deactivated by the platform administrator. Your public website and booking requests are paused. Please contact support to reactivate it.</p>
+      <Button variant="outline" onClick={signOut}>Sign out</Button></div></div>
+  );
   const sw = (k: string, f: { key: string; label: string; type?: any }[]) => <ManageList table={k} companyId={co.id} fields={f} />;
   const img = { key: 'image_url', label: 'Image', type: 'image' as const };
   return (
