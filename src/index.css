@@ -1,0 +1,259 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Royal Blue - Primary */
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 221 83% 45%;
+    
+    /* Forest Green - Secondary */
+    --secondary: 142 69% 33%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-hover: 142 69% 28%;
+    
+    /* Safety Orange - Accent */
+    --accent: 28 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --accent-hover: 28 100% 45%;
+    
+    /* Backgrounds */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    
+    --radius: 0.75rem;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(221, 83%, 53%) 0%, hsl(221, 83%, 40%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(142, 69%, 33%) 0%, hsl(142, 69%, 25%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(28, 100%, 55%) 0%, hsl(28, 100%, 45%) 100%);
+    --gradient-hero: linear-gradient(180deg, hsla(221, 83%, 20%, 0.9) 0%, hsla(221, 83%, 10%, 0.95) 100%);
+    --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.1) 0%, hsla(0, 0%, 100%, 0.05) 100%);
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsla(222, 47%, 11%, 0.05);
+    --shadow-md: 0 4px 6px -1px hsla(222, 47%, 11%, 0.1), 0 2px 4px -1px hsla(222, 47%, 11%, 0.06);
+    --shadow-lg: 0 10px 15px -3px hsla(222, 47%, 11%, 0.1), 0 4px 6px -2px hsla(222, 47%, 11%, 0.05);
+    --shadow-xl: 0 20px 25px -5px hsla(222, 47%, 11%, 0.1), 0 10px 10px -5px hsla(222, 47%, 11%, 0.04);
+    --shadow-glow: 0 0 40px hsla(221, 83%, 53%, 0.3);
+    --shadow-accent-glow: 0 0 30px hsla(28, 100%, 50%, 0.4);
+    
+    /* Sidebar */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5% 26%;
+    --sidebar-primary: 221 83% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 221 83% 53%;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    
+    --card: 222 47% 8%;
+    --card-foreground: 210 40% 98%;
+    
+    --popover: 222 47% 8%;
+    --popover-foreground: 210 40% 98%;
+    
+    --primary: 221 83% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 221 83% 55%;
+    
+    --secondary: 142 69% 40%;
+    --secondary-foreground: 0 0% 100%;
+    
+    --accent: 28 100% 55%;
+    --accent-foreground: 0 0% 100%;
+    
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 65%;
+    
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 210 40% 98%;
+    
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 221 83% 60%;
+    
+    --gradient-hero: linear-gradient(180deg, hsla(222, 47%, 6%, 0.9) 0%, hsla(222, 47%, 4%, 0.95) 100%);
+    --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.05) 0%, hsla(0, 0%, 100%, 0.02) 100%);
+    
+    --shadow-glow: 0 0 40px hsla(221, 83%, 60%, 0.25);
+    
+    --sidebar-background: 222 47% 8%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 221 83% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 33% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 221 83% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-inter antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-poppins font-bold tracking-tight;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg;
+  }
+  
+  .glass-dark {
+    @apply bg-background/10 backdrop-blur-xl border border-border/20;
+  }
+  
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-primary);
+  }
+  
+  .text-gradient-accent {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-accent);
+  }
+  
+  .btn-gradient-primary {
+    background: var(--gradient-primary);
+    @apply text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .btn-gradient-accent {
+    background: var(--gradient-accent);
+    @apply text-accent-foreground shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-300 hover:scale-105;
+  }
+  
+  .section-padding {
+    @apply py-16 md:py-24 lg:py-32;
+  }
+  
+  .container-custom {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  .animate-slide-up {
+    animation: slide-up 0.6s ease-out forwards;
+  }
+  
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out forwards;
+  }
+  
+  .animate-scale-in {
+    animation: scale-in 0.5s ease-out forwards;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px hsla(28, 100%, 50%, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px hsla(28, 100%, 50%, 0.6);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer components {
+  .hero-bg {
+    background:
+      radial-gradient(60% 50% at 20% 10%, hsl(var(--primary) / 0.55) 0%, transparent 70%),
+      radial-gradient(50% 40% at 85% 20%, hsl(var(--accent) / 0.35) 0%, transparent 70%),
+      radial-gradient(60% 60% at 60% 100%, hsl(var(--secondary) / 0.35) 0%, transparent 70%),
+      hsl(222 47% 7%);
+  }
+  .glass { @apply bg-white/10 backdrop-blur-xl border border-white/15; }
+  .lift { @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl; }
+}
