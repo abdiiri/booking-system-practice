@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ExternalLink, LogOut, Trash2, Copy } from 'lucide-react';
+import { ExternalLink, LogOut, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,9 +9,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase';
 import { useAuth, Company } from '@/hooks/useAuth';
 import { useBrand } from '@/hooks/useBrand';
-import { LESSONS } from '@/lib/gds';
 import ManageList, { uploadAsset } from '@/components/dashboard/ManageList';
 import Tickets from '@/components/dashboard/Tickets';
+import Students from '@/components/dashboard/Students';
 
 type Row = Record<string, any>;
 
@@ -62,34 +62,6 @@ const Branding = ({ company, onSaved }: { company: Company; onSaved: () => void 
       <div className="md:col-span-2"><label className="text-xs text-muted-foreground">Ticket terms (printed at the bottom of every ticket)</label><Textarea rows={3} value={(c as any).ticket_terms ?? ''} onChange={(e) => setC({ ...c, ticket_terms: e.target.value } as Company)} /></div>
       <div className="md:col-span-2"><label className="text-xs text-muted-foreground">About us</label><Textarea rows={5} value={c.about ?? ''} onChange={set('about')} /></div>
       <Button className="md:col-span-2" onClick={save}>Save changes</Button>
-    </div>
-  );
-};
-
-const Students = ({ company }: { company: Company }) => {
-  const [code, setCode] = useState('');
-  const [rows, setRows] = useState<{ name: string; scores: Record<string, number> }[]>([]);
-  useEffect(() => {
-    supabase.from('company_secrets').select('join_code').eq('company_id', company.id).maybeSingle().then(({ data }) => setCode(data?.join_code ?? ''));
-    (async () => {
-      const { data: m } = await supabase.from('company_members').select('user_id').eq('company_id', company.id).eq('role', 'student');
-      const ids = (m || []).map((x) => x.user_id);
-      if (!ids.length) return setRows([]);
-      const [{ data: p }, { data: pr }] = await Promise.all([
-        supabase.from('profiles').select('user_id, full_name, email').in('user_id', ids),
-        supabase.from('training_progress').select('user_id, lesson_key, score').in('user_id', ids),
-      ]);
-      setRows(ids.map((id) => { const pf = p?.find((x) => x.user_id === id); return { name: pf?.full_name || pf?.email || id.slice(0, 8), scores: Object.fromEntries((pr || []).filter((x) => x.user_id === id).map((x) => [x.lesson_key, x.score])) }; }));
-    })();
-  }, [company.id]);
-  return (
-    <div className="space-y-5">
-      <div className="rounded-xl border bg-card p-4 flex items-center gap-3 w-fit"><span className="text-sm text-muted-foreground">Class join code</span><code className="text-xl font-bold tracking-widest">{code}</code>
-        <Button size="icon" variant="ghost" onClick={() => { navigator.clipboard.writeText(code); toast.success('Copied'); }}><Copy className="w-4 h-4" /></Button></div>
-      <p className="text-sm text-muted-foreground">Students register at <b>/auth?mode=student</b> and enter this code to appear below.</p>
-      <div className="overflow-x-auto rounded-xl border"><table className="w-full text-sm"><thead className="bg-muted/60"><tr><th className="text-left p-3">Student</th>{LESSONS.map((l) => <th key={l.key} className="p-3 text-left">{l.title}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.name} className="border-t"><td className="p-3 font-medium">{r.name}</td>{LESSONS.map((l) => <td key={l.key} className="p-3">{l.key in r.scores ? `${r.scores[l.key]}%` : '—'}</td>)}</tr>)}
-          {!rows.length && <tr><td className="p-3 text-muted-foreground" colSpan={LESSONS.length + 1}>No students yet.</td></tr>}</tbody></table></div>
     </div>
   );
 };

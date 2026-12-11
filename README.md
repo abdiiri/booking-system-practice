@@ -11,3 +11,8 @@ Never put the `service_role` key in this project.
 
 ## Routes
 `/` landing · `/auth` sign in / register company / student · `/dashboard` · `/c/:slug` public site · `/training` · `/admin` (platform owner only)
+
+## Student accounts created by a company
+Deploy the Edge Function once: Supabase Dashboard > Edge Functions > Deploy a new function > Via Editor,
+name it `student-admin`, paste `supabase/functions/student-admin/index.ts`, keep "Verify JWT" ON, Deploy.
+The service_role key stays on the server (Supabase provides it to the function automatically).

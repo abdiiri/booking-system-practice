@@ -12,7 +12,7 @@ export interface Company {
 export interface Membership { role: Role; company: Company }
 
 interface Ctx {
-  user: User | null; loading: boolean; memberships: Membership[]; isPlatformAdmin: boolean;
+  user: User | null; loading: boolean; memberships: Membership[]; isPlatformAdmin: boolean; mustChangePassword: boolean;
   signIn: (e: string, p: string) => Promise<{ error: Error | null }>;
   signUp: (e: string, p: string, name: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>; refresh: () => Promise<void>;
@@ -42,6 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value: Ctx = {
     user, loading, memberships, isPlatformAdmin,
+    mustChangePassword: user?.app_metadata?.must_change_password === true,
     signIn: async (email, password) => ({ error: (await supabase.auth.signInWithPassword({ email, password })).error }),
     signUp: async (email, password, name) => ({
       error: (await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } } })).error,
