@@ -1,6 +1,6 @@
 # SkyDesk
 
-Multi-tenant travel-agency platform: each company gets a branded site (`/c/<slug>`), a dashboard for bookings, fleet, staff, gallery and partners, and students get a Galileo-style GDS training terminal (`/training`).
+Multi-tenant travel-agency platform: each company gets a branded site (`/c/<slug>`), a dashboard for bookings, fleet, staff, gallery and partners, and students get a GDS-style training terminal (`/training`).
 
 ## Setup
 1. Create a Supabase project, then run `supabase/schema.sql`, `supabase/tickets.sql` and `supabase/platform_admin.sql` in **SQL Editor**, in that order.

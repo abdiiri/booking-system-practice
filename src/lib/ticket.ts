@@ -1,7 +1,7 @@
 export interface TicketSegment { airline: string; flightNo: string; from: string; to: string; date: string; dep: string; arr: string; cls: string }
 export interface TicketData {
   passenger: string; paxType: 'ADT' | 'CNN' | 'INF'; pnr: string; ticketNo: string; segments: TicketSegment[];
-  fare: number; tax: number; currency: string; notes?: string; training?: boolean; issuedAt: string; status?: string;
+  fare: number; tax: number; currency: string; notes?: string; training?: boolean; issuedAt: string; status?: string; hideFare?: boolean;
 }
 export interface TicketBrand { name: string; logo_url?: string | null; primary_color?: string; phone?: string | null; email?: string | null; address?: string | null; ticket_terms?: string | null }
 
@@ -26,8 +26,8 @@ function one(t: TicketData, b: TicketBrand) {
   <h2>Flight details</h2>
   <table><tr><th>Flight</th><th>From</th><th>To</th><th>Date</th><th>Departs</th><th>Arrives</th><th>Class</th></tr>
   ${t.segments.map((s) => `<tr><td>${esc(s.airline)} ${esc(s.flightNo)}</td><td>${esc(s.from)}</td><td>${esc(s.to)}</td><td>${esc(s.date)}</td><td>${esc(s.dep)}</td><td>${esc(s.arr)}</td><td>${esc(s.cls)}</td></tr>`).join('')}</table>
-  <h2>Fare</h2>
-  <table class="fare"><tr><td>Fare</td><td>${money(t.fare, t.currency)}</td></tr><tr><td>Taxes &amp; charges</td><td>${money(t.tax, t.currency)}</td></tr><tr class="tot"><td>Total</td><td>${money(t.fare + t.tax, t.currency)}</td></tr></table>
+  ${t.hideFare ? '' : `<h2>Fare</h2>
+  <table class="fare"><tr><td>Fare</td><td>${money(t.fare, t.currency)}</td></tr><tr><td>Taxes &amp; charges</td><td>${money(t.tax, t.currency)}</td></tr><tr class="tot"><td>Total</td><td>${money(t.fare + t.tax, t.currency)}</td></tr></table>`}
   ${t.notes ? `<p class="notes">${esc(t.notes)}</p>` : ''}
   <footer><p>${esc(b.ticket_terms || DEFAULT_TERMS)}</p><p>Issued by ${esc(b.name)}.</p></footer>
 </section>`;

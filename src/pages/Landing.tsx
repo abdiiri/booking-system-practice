@@ -9,7 +9,7 @@ const features = [
   { icon: Palette, title: 'White-label for every company', text: 'Each agency gets its own site with logo, name, colours and contact details.' },
   { icon: Plane, title: 'Fleet & staff profiles', text: 'Show your aircraft, buses or vehicles and introduce your team.' },
   { icon: Building2, title: 'Booking desk', text: 'Customers send requests; your team processes them from one dashboard.' },
-  { icon: Terminal, title: 'GDS training simulator', text: 'Students practise availability, sell, PNR, fare quote and ticketing in a Galileo-style terminal.' },
+  { icon: Terminal, title: 'GDS training simulator', text: 'Students practise availability, sell, PNR, fare quote and ticketing in a GDS-style terminal.' },
   { icon: Users, title: 'Classroom tracking', text: 'Share a join code and watch every student\'s lesson scores.' },
   { icon: ShieldCheck, title: 'Private by design', text: 'Row-level security keeps each company\'s data separate.' },
 ];
@@ -35,7 +35,7 @@ const Landing = () => {
             One platform for every <span className="text-accent">travel office</span> — and the people learning to run one.
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-6 text-lg text-white/75">
-            Launch a branded booking website in minutes, manage bookings, fleet and staff, and train students on a Galileo-style reservation terminal.
+            Launch a branded booking website in minutes, manage bookings, fleet and staff, and train students on a GDS-style reservation terminal.
           </motion.p>
           <div className="mt-10 flex flex-wrap gap-4 justify-center">
             <Link to="/auth?mode=company"><Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">Register your company <ArrowRight className="ml-2 w-4 h-4" /></Button></Link>
