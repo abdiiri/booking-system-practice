@@ -12,6 +12,10 @@ import { useBrand } from '@/hooks/useBrand';
 import ManageList, { uploadAsset } from '@/components/dashboard/ManageList';
 import Tickets from '@/components/dashboard/Tickets';
 import Students from '@/components/dashboard/Students';
+<<<<<<< HEAD
+=======
+import InstallButton from '@/components/InstallButton';
+>>>>>>> 8cc3182 (committed)
 
 type Row = Record<string, any>;
 
@@ -87,7 +91,7 @@ const Dashboard = () => {
       <header className="bg-card border-b"><div className="container-custom flex items-center justify-between h-16">
         <div className="flex items-center gap-3 font-poppins font-bold">{co.logo_url && <img src={co.logo_url} className="h-9 w-9 object-contain" />}{co.name}</div>
         <div className="flex items-center gap-2"><Link to={`/c/${co.slug}`} target="_blank"><Button size="sm" variant="outline"><ExternalLink className="w-4 h-4 mr-1" /> View site</Button></Link>
-          <Link to="/training"><Button size="sm" variant="outline">Training</Button></Link><Button size="sm" variant="ghost" onClick={signOut}><LogOut className="w-4 h-4" /></Button></div></div></header>
+          <InstallButton variant="outline" /><Link to="/training"><Button size="sm" variant="outline">Training</Button></Link><Button size="sm" variant="ghost" onClick={signOut}><LogOut className="w-4 h-4" /></Button></div></div></header>
       <main className="container-custom py-8">
         <Tabs defaultValue="bookings">
           <TabsList className="flex-wrap h-auto"><TabsTrigger value="bookings">Bookings</TabsTrigger><TabsTrigger value="tickets">Tickets</TabsTrigger>

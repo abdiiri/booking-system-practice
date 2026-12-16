@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Plane, Palette, Users, Terminal, Building2, ShieldCheck, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import InstallButton from '@/components/InstallButton';
 import { PLATFORM_NAME } from '@/lib/brand';
 
 const features = [
@@ -23,6 +24,7 @@ const Landing = () => {
           <span className="font-poppins font-bold text-xl flex items-center gap-2"><Plane className="w-6 h-6 text-accent" /> {PLATFORM_NAME}</span>
           <div className="flex items-center gap-3">
             <Link to="/training" className="text-sm text-white/80 hover:text-white">Training</Link>
+            <InstallButton />
             {user ? (<>
               {isPlatformAdmin && <Link to="/admin"><Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">Platform admin</Button></Link>}
               {memberships.length > 0 && <Link to="/dashboard"><Button size="sm" variant="secondary">Dashboard</Button></Link>}

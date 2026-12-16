@@ -32,7 +32,11 @@ const cabinOf = (c: string) => (c === 'F' ? 'F' : c === 'J' ? 'J' : 'Y');
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const PAXMULT = { ADT: 1, CNN: 0.75, INF: 0.1 } as const;
 
+<<<<<<< HEAD
 export interface Leg { al: string; no: number; org: string; dst: string; date: string; dep: string; arr: string; base: number }
+=======
+export interface Leg { al: string; no: number; org: string; dst: string; date: string; dep: string; arr: string; base: number; eq?: string }
+>>>>>>> 8cc3182 (committed)
 export interface Flight { line: number; legs: Leg[] }
 export interface Avail { org: string; dst: string; date: string; al?: string; flights: Flight[] }
 export interface Seg extends Leg { cls: string; pax: number; hk: boolean }
@@ -49,8 +53,13 @@ export interface Pnr {
 export interface FsOption { line: number; al: string; cls: string; price: number; legs: Leg[] }
 export interface PickItem { locator: string; label: string }
 export interface Session { avail: Avail | null; page: number; options: FsOption[] | null; optionsPax: number; pick: PickItem[] | null; pnr: Pnr }
+<<<<<<< HEAD
 export interface SelRow { line: number; before: string; classes: [string, number][]; after: string }
 export interface Out { t: string; err?: boolean; sel?: SelRow; opt?: number }
+=======
+export interface Part { t: string; c?: 'b' | 'g' | 'y' | 'd'; act?: string; tip?: string }
+export interface Out { t: string; err?: boolean; cols?: Part[] }
+>>>>>>> 8cc3182 (committed)
 export interface Ctx { store: Record<string, Pnr>; now: Date }
 export interface RunResult { out: Out[]; session: Session; ok: boolean; clear?: boolean; store: Record<string, Pnr> }
 
@@ -73,7 +82,11 @@ export function legSeats(l: Pick<Leg, 'al' | 'no' | 'org' | 'dst' | 'date'>): Re
 function mkLeg(al: string, org: string, dst: string, date: string, idx: number, depAt?: number): { leg: Leg; dep: number; arr: number } {
   const hh = hash(al + org + dst + date + idx), dur = 60 + (hash(grp(org) + grp(dst)) % 420);
   const dep = depAt ?? 5 * 60 + idx * 150 + (hh % 50);
+<<<<<<< HEAD
   return { leg: { al, no: 100 + ((hash(al + org + dst) + idx * 13) % 880), org, dst, date, dep: fmtT(dep), arr: fmtT(dep + dur), base: Math.round(60 + dur * 0.42 + (hh % 30)) }, dep, arr: dep + dur };
+=======
+  return { leg: { al, no: 100 + ((hash(al + org + dst) + idx * 13) % 880), org, dst, date, dep: fmtT(dep), arr: fmtT(dep + dur), base: Math.round(60 + dur * 0.42 + (hh % 30)), eq: EQUIP[hash(al + org + dst) % EQUIP.length] }, dep, arr: dep + dur };
+>>>>>>> 8cc3182 (committed)
 }
 function itinerary(al: string, org: string, dst: string, date: string, idx: number): Leg[] {
   const hub = AIRLINES[al].hub;
@@ -81,6 +94,14 @@ function itinerary(al: string, org: string, dst: string, date: string, idx: numb
   const a = mkLeg(al, org, hub, date, idx), b = mkLeg(al, hub, dst, date, idx, a.arr + 80 + (hash(al + org + dst) % 100));
   return [a.leg, b.leg];
 }
+<<<<<<< HEAD
+=======
+const EQUIP = ['738', '788', 'CR9', 'E90', '332', '77W', '320', 'DH4', '359'];
+const LET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const fareBasis = (cls: string, seed: string) => { const h = hash(seed); return `${cls}${LET[h % 24]}${LET[(h >> 5) % 24]}${LET[(h >> 10) % 24]}${(h % 9) + 1}${LET[(h >> 15) % 24]}`; };
+const WD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const weekday = (date: string, now: Date) => { const mi = MONTHS.indexOf(date.slice(2)); let d = new Date(now.getFullYear(), mi, +date.slice(0, 2)); if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d = new Date(now.getFullYear() + 1, mi, +date.slice(0, 2)); return WD[d.getDay()]; };
+>>>>>>> 8cc3182 (committed)
 const CONNECT_POOL = ['KQ', 'EK', 'QR', 'TK', 'ET', 'KL', 'SV', 'MS'];
 function airlinesFor(org: string, dst: string, only?: string): string[] {
   if (only) return [only];
@@ -100,12 +121,26 @@ const segText = (s: Seg, i: number) => ` ${i + 1}. ${s.al} ${String(s.no).padSta
 function availRows(a: Avail, page: number): Out[] {
   const rows: Out[] = [{ t: `${a.date} ${CITIES[a.org] ?? a.org} - ${CITIES[a.dst] ?? a.dst}${a.al ? ' ON ' + a.al : ''}` }];
   a.flights.slice(page * 6, page * 6 + 6).forEach((f) => {
+<<<<<<< HEAD
     const seats = legSeats(f.legs[0]), classes = CLASS_ORDER.map((c) => [c, seats[c]] as [string, number]);
     const l0 = f.legs[0], before = `${String(f.line).padStart(2)} ${l0.al} ${String(l0.no).padStart(4)} `, after = `  ${l0.org}${l0.dst} ${l0.dep} ${l0.arr}`;
     rows.push({ t: before + classes.map(([c, n]) => c + n).join(' ') + after, sel: { line: f.line, before, classes, after } });
     f.legs.slice(1).forEach((l) => rows.push({ t: `   ${l.al} ${String(l.no).padStart(4)} ${' '.repeat(26)}  ${l.org}${l.dst} ${l.dep} ${l.arr}` }));
   });
   if (a.flights.length > 6) rows.push({ t: `PAGE ${page + 1}/${Math.ceil(a.flights.length / 6)}  -  MD FOR NEXT PAGE, MU FOR PREVIOUS` });
+=======
+    const seats = legSeats(f.legs[0]), l0 = f.legs[0];
+    const cls = CLASS_ORDER.map((c) => `${c}${seats[c]}`).join(' ');
+    rows.push({
+      t: `${String(f.line).padStart(2)} ${l0.al} ${String(l0.no).padStart(4)} ${cls}  ${l0.org} ${l0.dst} ${l0.dep} ${l0.arr} ${l0.eq ?? ''}`,
+      cols: [{ t: `${String(f.line).padStart(2)} ` }, { t: l0.al, c: 'b' }, { t: ' ' }, { t: String(l0.no).padStart(4), c: 'b' }, { t: ' ' },
+        ...CLASS_ORDER.flatMap((c) => [{ t: `${c}${seats[c]}`, c: (seats[c] ? 'y' : 'd') as Part['c'], act: seats[c] ? `01${c}${f.line}` : undefined, tip: seats[c] ? `Select a seat: 01${c}${f.line}` : 'No seats' }, { t: ' ' }]),
+        { t: ' ' }, { t: `${l0.org} ${l0.dst}`, c: 'b' }, { t: ` ${l0.dep} ${l0.arr} ${l0.eq ?? ''}` }],
+    });
+    f.legs.slice(1).forEach((l) => rows.push({ t: `   ${l.al} ${String(l.no).padStart(4)}  ${l.org} ${l.dst} ${l.dep} ${l.arr} ${l.eq ?? ''}`, cols: [{ t: '   ' }, { t: l.al, c: 'b' }, { t: ' ' }, { t: String(l.no).padStart(4), c: 'b' }, { t: ' '.repeat(26) }, { t: `${l.org} ${l.dst}`, c: 'b' }, { t: ` ${l.dep} ${l.arr} ${l.eq ?? ''}` }] }));
+  });
+  if (a.flights.length > 6) rows.push({ t: `PAGE ${page + 1}/${Math.ceil(a.flights.length / 6)}  -  MD FOR NEXT PAGE, MU FOR PREVIOUS`, cols: [{ t: `PAGE ${page + 1}/${Math.ceil(a.flights.length / 6)}  -  `, c: 'd' }, { t: 'MD', c: 'g', act: 'MD' }, { t: ' NEXT PAGE, ', c: 'd' }, { t: 'MU', c: 'g', act: 'MU' }, { t: ' PREVIOUS', c: 'd' }] });
+>>>>>>> 8cc3182 (committed)
   return rows;
 }
 const fareTotalLine = (t: number) => `TOTAL USD ${t.toFixed(2)}`;
@@ -210,7 +245,11 @@ export const HELP = [
   'A20DECNBODXB*EK         AVAILABILITY (OPTIONAL *AIRLINE)      MD / MU   PAGE DOWN / UP',
   '01M1                    SELL: 0 + SEATS + CLASS + LINE (OR CLICK A CLASS = SELECT A SEAT)',
   'FSNBO20DECDXB+:USD      FARE SHOPPING ONE WAY     FSNBO20DECDXB30DECNBO+:USD  ROUNDTRIP     FS2NBO...  2 SEATS',
+<<<<<<< HEAD
   '++-BUSNS / ++-FIRST     ADD AFTER :USD FOR BUSINESS / FIRST.   S1  SELECT FARE LINE 1 (OR CLICK THE LINE)',
+=======
+  '++-BUSNS / ++-FIRST     ADD AFTER :USD FOR BUSINESS / FIRST.   S1  BOOK PRICING OPTION 1 (OR CLICK «BOOK»)',
+>>>>>>> 8cc3182 (committed)
   'N.SURNAME/FIRST SECOND TITLE            ADULT       N.SURNAME/FIRST TITLE*P-C09    CHILD (AGE 03-11)',
   'N.I/SURNAME/FIRST TITLE*12FEB25         INFANT (DATE OF BIRTH, AGE 0-2)     N1@  DELETE NAME 1',
   'P.NBOT*PHONE NAME   T.T*   R.YOURNAME   ER = END AND RETRIEVE (SEGMENTS BECOME HK)',
@@ -286,6 +325,7 @@ export function run(raw: string, s0: Session, ctx: Ctx, extra?: Record<string, s
     if (pax < 1 || pax > 9) return fail('NUMBER OF PASSENGERS MUST BE 1-9');
     for (const t of trip) { if (!CITIES[t.org] || !CITIES[t.dst]) return fail('INVALID CITY CODE - USE .CE'); if (grp(t.org) === grp(t.dst)) return fail('ORIGIN AND DESTINATION SAME'); }
     s.options = fsOptions(trip, m[4], pax); s.optionsPax = pax; s.avail = null;
+<<<<<<< HEAD
     const head = `FARE SHOPPING ${trip.map((t) => t.org + t.dst + ' ' + t.date).join(' / ')}${m[4] ? ' ' + (m[4] === 'BUSNS' ? 'BUSINESS' : 'FIRST') : ''}  ${pax} PAX  (PRICE PER ADULT, USD)`;
     const rows: Out[] = [{ t: head }];
     s.options.forEach((o) => {
@@ -293,6 +333,23 @@ export function run(raw: string, s0: Session, ctx: Ctx, extra?: Record<string, s
       o.legs.forEach((l) => rows.push({ t: `     ${l.org}${l.dst} ${l.date} ${l.al}${String(l.no).padStart(4)} ${l.dep} ${l.arr}`, opt: o.line }));
     });
     rows.push({ t: 'SELECT A FARE: CLICK THE LINE OR TYPE S1' });
+=======
+    const itin = s.options.length * 5 + (hash(m[0]) % 17);
+    const rows: Out[] = [{ t: `FARE SHOPPING ${trip.map((t) => t.org + t.dst + ' ' + t.date).join(' / ')}${m[4] ? ' ' + (m[4] === 'BUSNS' ? 'BUSINESS' : 'FIRST') : ''}  ${pax} PAX` }];
+    rows.push({ t: `TTL OF ${s.options.length}   PRICING OPTIONS AND ${itin}    ITINERARY OPTIONS RETURNED` });
+    s.options.forEach((o) => {
+      const total = `${o.price.toFixed(2)} USD`;
+      rows.push({ t: '' });
+      rows.push({ t: `PRICING OPTION ${o.line}`.padEnd(34) + 'TOTAL AMOUNT   ' + total, cols: [{ t: `PRICING OPTION ${o.line}`.padEnd(34) }, { t: 'TOTAL AMOUNT   ' }, { t: total, c: 'g' }] });
+      rows.push({ t: 'ADT'.padEnd(34) + 'TAX INCLUDED' });
+      o.legs.forEach((l, k) => rows.push({
+        t: `${k + 1}   ${l.al}  ${String(l.no).padStart(4)}  ${o.cls}  ${l.date} ${l.org} ${l.dst}  ${l.dep}  ${l.arr}  ${weekday(l.date, now)}  ${l.eq ?? ''}  ${fareBasis(o.cls, o.al + o.line + k)}`,
+        cols: [{ t: `${k + 1}   ` }, { t: l.al, c: 'b' }, { t: '  ' }, { t: String(l.no).padStart(4), c: 'b' }, { t: `  ${o.cls}  ${l.date} ` }, { t: `${l.org} ${l.dst}`, c: 'b' }, { t: `  ${l.dep}  ${l.arr}  ${weekday(l.date, now)}  ` }, { t: l.eq ?? '', c: 'b' }, { t: `  ${fareBasis(o.cls, o.al + o.line + k)}` }],
+      }));
+      rows.push({ t: '«BOOK»   +TQ'.padEnd(46) + 'D  R  +' + (o.legs.length + 1), cols: [{ t: '«BOOK»', c: 'g', act: `S${o.line}`, tip: `Book pricing option ${o.line} (S${o.line})` }, { t: '   ' }, { t: '+TQ', c: 'g' }, { t: ' '.repeat(30) }, { t: `D  R  +${o.legs.length + 1}`, c: 'b' }] });
+    });
+    rows.push({ t: '' }); rows.push({ t: 'TO BOOK: CLICK «BOOK» UNDER A PRICING OPTION, OR TYPE S1' });
+>>>>>>> 8cc3182 (committed)
     return done(rows);
   }
   if ((m = /^S(\d{1,2})$/.exec(cmd))) {
@@ -552,9 +609,15 @@ export const LESSONS: Lesson[] = [
     { hint: 'Availability one way:  A20DECNBODXB*EK', test: /^A\d{1,2}[A-Z]{3}NBODXB\*EK$/ }, { hint: 'Select a seat: click a class (M5) or type 01M1', test: /^0\d[A-Z]\d{1,2}$/ },
     { hint: 'Display the PNR (clears the window):  *R', test: /^\*R$/ }, ...fileSteps(), { hint: 'Price it:  FQBB:USD', test: /^FQBB:USD$/ } ] },
   { key: 'bookfs', title: '5. Book from fare shopping', goal: 'Select a fare line and book it.', steps: [
+<<<<<<< HEAD
     { hint: 'Roundtrip:  FSNBO20DECDXB30DECNBO+:USD', test: /^FS.*\+:USD$/ }, { hint: 'Select fare line 1 (click it or type S1)', test: /^S\d{1,2}$/ }, { hint: 'Display:  *R', test: /^\*R$/ }, ...fileSteps('N.HASSAN/FARAH MR') ] },
   { key: 'pax', title: '6. Adult, child & infant', goal: 'Adult above 11, child 03-11, infant 00-02. Fake names first, price, then swap in real names.', steps: [
     { hint: 'Fare shop 2 seats:  FS2NBO20DECKGL30DECNBO+:USD', test: /^FS2NBO.*KGL.*NBO\+:USD$/ }, { hint: 'Select fare line 1:  S1', test: /^S1$/ },
+=======
+    { hint: 'Roundtrip:  FSNBO20DECDXB30DECNBO+:USD', test: /^FS.*\+:USD$/ }, { hint: 'Book pricing option 1: click «BOOK» (or type S1)', test: /^S\d{1,2}$/ }, { hint: 'Display:  *R', test: /^\*R$/ }, ...fileSteps('N.HASSAN/FARAH MR') ] },
+  { key: 'pax', title: '6. Adult, child & infant', goal: 'Adult above 11, child 03-11, infant 00-02. Fake names first, price, then swap in real names.', steps: [
+    { hint: 'Fare shop 2 seats:  FS2NBO20DECKGL30DECNBO+:USD', test: /^FS2NBO.*KGL.*NBO\+:USD$/ }, { hint: 'Book pricing option 1: click «BOOK» or type S1', test: /^S1$/ },
+>>>>>>> 8cc3182 (committed)
     { hint: 'Fake adult:  N.FAKE/ADULT MR', test: /^N\.[A-Z]+\/[A-Z ]+ MR$/ }, { hint: 'Fake child:  N.FAKE/CHILD MSTR*P-C09', test: /^N\..*\*P-C\d{2}$/ },
     { hint: `Fake infant:  N.I/FAKE/INFANT MSTR*${D}`, test: /^N\.I\/.*\*\d{2}[A-Z]{3}\d{2}$/ },
     { hint: 'Price:  FQBB:USD', test: /^FQBB:USD$/ }, { hint: 'Delete a fake name:  N1@', test: /^N\d@$/ }, { hint: 'Delete another:  N1@', test: /^N\d@$/ }, { hint: 'Delete the last:  N1@', test: /^N\d@$/ },
@@ -570,11 +633,19 @@ export const LESSONS: Lesson[] = [
     { hint: 'Retrieve:  *TRAIN3', test: /^\*[A-Z0-9]{6}$/ }, { hint: 'Ignore and redisplay:  IR', test: /^IR$/ }, { hint: 'Price best buy:  FQBB:USD  (it asks to rebook)', test: /^FQBB:USD$/ },
     { hint: 'Rebook and store the fare:  FQBBK   (NO REBOOK would be FQ:USD)', test: /^FQBBK$/ }, { hint: 'R.YOURNAME', test: /^R\./ }, { hint: 'ER', test: /^ER$/ }, { hint: 'Check the filed fare:  *FF  (G = guaranteed)', test: /^\*FF$/ },
     { hint: 'IR', test: /^IR$/ }, { hint: 'Suppress the fare:  NP.VIEWTRIPITIN', test: /^NP\.VIEWTRIPITIN$/ }, { hint: 'R.YOURNAME', test: /^R\./ }, { hint: 'ER', test: /^ER$/ }, { hint: 'Check:  *NP', test: /^\*NP$/ },
+<<<<<<< HEAD
     { hint: 'IR', test: /^IR$/ }, { hint: 'Menu PNR > Edit special service (button in the PNR viewer): passport, mobile, email', test: /^PNR>SSR$/ }, { hint: 'R.YOURNAME', test: /^R\./ }, { hint: 'ER', test: /^ER$/ }, { hint: 'Check:  *SI', test: /^\*SI$/ } ] },
   { key: 'issue', title: '9. Issue as a non-IATA agent', goal: 'You cannot issue yourself: queue the PNR to the IATA agent, call them, confirm and share. Practice record: TRAIN4 (already has *FF, *NP, *SI).', steps: [
     { hint: 'Retrieve:  *TRAIN4', test: /^\*[A-Z0-9]{6}$/ }, { hint: 'IR', test: /^IR$/ }, { hint: 'Queue to the IATA agent:  QEB/2GCK', test: /^QEB\/[A-Z0-9]{2,6}/ },
     { hint: 'Call the IATA agent: press "IATA agent desk" in the PNR viewer', test: /^IATA>ISSUE$/ }, { hint: 'Confirm it is issued:  IR', test: /^IR$/ }, { hint: 'Ticket information:  *HTI', test: /^\*HTI$/ }, { hint: 'E-ticket:  *HTE', test: /^\*HTE$/ },
     { hint: 'Share to print or save: press "Share / print" in the PNR viewer', test: /^SHARE>PRINT$/ } ] },
+=======
+    { hint: 'IR', test: /^IR$/ }, { hint: 'PNR viewer toolbar: pencil icon = Edit special service (passport, mobile, email)', test: /^PNR>SSR$/ }, { hint: 'R.YOURNAME', test: /^R\./ }, { hint: 'ER', test: /^ER$/ }, { hint: 'Check:  *SI', test: /^\*SI$/ } ] },
+  { key: 'issue', title: '9. Issue as a non-IATA agent', goal: 'You cannot issue yourself: queue the PNR to the IATA agent, call them, confirm and share. Practice record: TRAIN4 (already has *FF, *NP, *SI).', steps: [
+    { hint: 'Retrieve:  *TRAIN4', test: /^\*[A-Z0-9]{6}$/ }, { hint: 'IR', test: /^IR$/ }, { hint: 'Queue to the IATA agent:  QEB/2GCK', test: /^QEB\/[A-Z0-9]{2,6}/ },
+    { hint: 'Call the IATA agent: PNR viewer menu (three dots) > IATA agent desk', test: /^IATA>ISSUE$/ }, { hint: 'Confirm it is issued:  IR', test: /^IR$/ }, { hint: 'Ticket information:  *HTI', test: /^\*HTI$/ }, { hint: 'E-ticket:  *HTE', test: /^\*HTE$/ },
+    { hint: 'Share to print or save: share icon in the PNR viewer', test: /^SHARE>PRINT$/ } ] },
+>>>>>>> 8cc3182 (committed)
   { key: 'divide', title: '10. Divide a booking', goal: 'Separate passengers who travel together. Practice record: TRAIN2 (2 adults, 1 child, 1 infant).', steps: [
     { hint: 'Retrieve:  *TRAIN2', test: /^\*[A-Z0-9]{6}$/ }, { hint: 'IR', test: /^IR$/ }, { hint: 'Divide passenger 1:  DP1', test: /^DP1$/ }, { hint: 'R.YOURNAME', test: /^R\./ },
     { hint: 'File the divided record:  F', test: /^F$/ }, { hint: 'R.YOURNAME', test: /^R\./ }, { hint: 'ER', test: /^ER$/ }, { hint: 'ER again to confirm', test: /^ER$/ }, { hint: 'Divide data:  *DV', test: /^\*DV$/ } ] },
