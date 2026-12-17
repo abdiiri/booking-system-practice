@@ -1,26 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-<<<<<<< HEAD
-import { CheckCircle2, Circle, Terminal, ArrowLeft, Printer, Eraser, UserCog, BadgeCheck, History } from 'lucide-react';
-=======
 import { CheckCircle2, Circle, Terminal, ArrowLeft, Eraser, Pencil, Share2, History, MoreHorizontal, Copy, XCircle } from 'lucide-react';
->>>>>>> 8cc3182 (committed)
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-<<<<<<< HEAD
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { supabase } from '@/integrations/supabase';
-import { useAuth } from '@/hooks/useAuth';
-import { AREAS, Area, LESSONS, Out, Pnr, Session, buildTickets, issueByAgent, newSession, run, seedStore } from '@/lib/gds';
-=======
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { AREAS, Area, LESSONS, Out, Part, Pnr, Session, buildTickets, issueByAgent, newSession, pnrLines, run, seedStore } from '@/lib/gds';
->>>>>>> 8cc3182 (committed)
 import { printTickets } from '@/lib/ticket';
 import { PLATFORM_NAME } from '@/lib/brand';
 import InstallButton from '@/components/InstallButton';
@@ -44,14 +33,6 @@ const PnrLine = ({ l }: { l: string }) => {
   return <div>{l || '\u00A0'}</div>;
 };
 
-interface TLine { t: string; kind: 'in' | 'out' | 'err' | 'sys'; sel?: Out['sel']; opt?: number }
-interface Area_ { session: Session; lines: TLine[]; hist: string[]; visited: boolean }
-type Areas = Record<Area, Area_>;
-
-const WELCOME: TLine[] = [{ t: `*** ${PLATFORM_NAME} RESERVATION TRAINER ***`, kind: 'sys' }, { t: 'TYPE HELP FOR COMMANDS. PICK A LESSON ON THE LEFT. A TO E ARE SEPARATE WORK AREAS.', kind: 'sys' }];
-const freshArea = (): Area_ => ({ session: newSession(), lines: WELCOME, hist: [], visited: false });
-const freshAreas = (): Areas => Object.fromEntries(AREAS.map((a) => [a, freshArea()])) as Areas;
-
 const Training = () => {
   const { user, memberships } = useAuth();
   const [areas, setAreas] = useState<Areas>(freshAreas);
@@ -63,10 +44,7 @@ const Training = () => {
   const [done, setDone] = useState<Record<string, number>>({});
   const [input, setInput] = useState('');
   const [hi, setHi] = useState(-1);
-<<<<<<< HEAD
-=======
   const [big, setBig] = useState(false);
->>>>>>> 8cc3182 (committed)
   const [ssr, setSsr] = useState<{ passport: string; mobile: string; email: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
@@ -118,13 +96,8 @@ const Training = () => {
     const cmd = raw.trim().toUpperCase(); if (!cmd) return;
     if (cmd === 'CLEAR') return patch(active, (x) => ({ ...x, lines: [] }));
     const r = run(cmd, cur.session, { store, now: new Date() }, extra);
-<<<<<<< HEAD
-    const outLines: TLine[] = r.out.map((o) => ({ t: o.t, kind: r.ok ? 'out' : 'err', sel: o.sel, opt: o.opt }));
-    patch(active, (x) => ({ ...x, session: r.ok ? r.session : x.session, hist: [cmd, ...x.hist].slice(0, 60), visited: true, lines: [...(r.clear ? [] : x.lines), { t: '> ' + cmd, kind: 'in' }, ...outLines] }));
-=======
     const outLines: TLine[] = r.out.map((o: Out) => ({ t: o.t, kind: r.ok ? 'out' : 'err', cols: o.cols }));
     patch(active, (x) => ({ ...x, session: r.ok ? r.session : x.session, hist: [cmd, ...x.hist].slice(0, 60), visited: true, n: (x.n ?? 0) + 1, lines: [...(r.clear ? [] : x.lines), { t: '> ' + cmd, kind: 'in' }, ...outLines] }));
->>>>>>> 8cc3182 (committed)
     if (r.store !== store) setStore(r.store);
     progress(cmd, r.ok);
   }, [active, cur.session, store, patch, progress]);
@@ -132,11 +105,7 @@ const Training = () => {
   const pickLesson = (i: number) => {
     setLessonIdx(i); setStep(0); setErrors(0);
     setStore((s) => ({ ...s, ...seedStore(new Date()) }));          // fresh practice records TRAIN1-TRAIN4
-<<<<<<< HEAD
-    patch(active, (x) => ({ ...x, session: newSession(), visited: true, lines: [{ t: `LESSON ${LESSONS[i].title.toUpperCase()}`, kind: 'sys' }, { t: LESSONS[i].goal.toUpperCase(), kind: 'sys' }] }));
-=======
     patch(active, (x) => ({ ...x, session: newSession(), visited: true, lines: [{ t: `LESSON ${LESSONS[i].title.toUpperCase()}`, kind: 'out' }, { t: LESSONS[i].goal.toUpperCase(), kind: 'out' }] }));
->>>>>>> 8cc3182 (committed)
   };
 
   /* the IATA agent's desk (training) and printing */
@@ -158,11 +127,7 @@ const Training = () => {
 
   const tabClass = (a: Area) => {
     const x = areas[a], booking = x.session.pnr.segs.length > 0 || x.session.pnr.names.length > 0 || !!x.session.pnr.locator;
-<<<<<<< HEAD
-    return `relative px-5 py-2 rounded-t-lg text-sm font-semibold transition ${a === active ? 'bg-slate-200 text-slate-900' : 'text-white/80 hover:bg-white/10'} ${booking ? 'border-b-4 border-orange-400' : x.visited ? 'border-b-4 border-blue-400' : 'border-b-4 border-transparent'}`;
-=======
     return `px-4 py-1.5 text-sm font-semibold transition rounded-t-md border-b-4 ${a === active ? 'bg-[#e4e4e4] text-slate-800' : 'text-white/80 hover:bg-white/10'} ${booking ? 'border-orange-400' : x.visited ? 'border-blue-400' : 'border-transparent'}`;
->>>>>>> 8cc3182 (committed)
   };
 
   return (
@@ -195,68 +160,6 @@ const Training = () => {
 
         {/* work areas */}
         <main className="min-w-0">
-<<<<<<< HEAD
-          <div className="flex items-end gap-1 mb-0 px-1">
-            {AREAS.map((a) => <button key={a} onClick={() => { setActive(a); patch(a, (x) => ({ ...x, visited: true })); }} className={tabClass(a)}>{a}</button>)}
-            <span className="ml-3 pb-2 text-[11px] text-white/50 hidden md:block">Gray = you are here · Orange = active booking · Blue = visited</span>
-          </div>
-          <div className="grid xl:grid-cols-2 gap-3 bg-slate-200 rounded-b-xl rounded-tr-xl p-3 text-slate-900">
-            {/* terminal viewer */}
-            <section className="rounded-xl overflow-hidden flex flex-col h-[70vh] bg-[#3b3f57] text-slate-100 font-mono text-[13px]" onClick={() => document.getElementById('gds-in')?.focus()}>
-              <div className="px-3 py-1.5 text-[11px] bg-black/25 flex items-center justify-between gap-2"><span>TERMINAL VIEWER · AREA {active}</span>
-                <button className="flex items-center gap-1 hover:text-white" onClick={() => patch(active, (x) => ({ ...x, lines: [] }))} title="Clear the window (Ctrl+W in the real terminal)"><Eraser className="w-3.5 h-3.5" /> Clear</button></div>
-              <div className="flex-1 overflow-auto p-3 whitespace-pre-wrap">
-                {cur.lines.map((l, i) => l.sel ? (
-                  <div key={i}>{l.sel.before}{l.sel.classes.map(([c, n]) => (
-                    <button key={c} disabled={n === 0} title={n ? `Select a seat: 01${c}${l.sel!.line}` : 'No seats'} onClick={(e) => { e.stopPropagation(); exec(`01${c}${l.sel!.line}`); }}
-                      className={`px-0.5 mr-1 rounded ${n ? 'text-yellow-200 hover:bg-yellow-300/30 underline decoration-dotted' : 'text-slate-400'}`}>{c}{n}</button>))}{l.sel.after}</div>
-                ) : l.opt ? (
-                  <div key={i} onClick={(e) => { e.stopPropagation(); exec('S' + l.opt); }} className="cursor-pointer hover:bg-yellow-300/20 rounded" title={`Select fare line ${l.opt}`}>{l.t}</div>
-                ) : <div key={i} className={l.kind === 'in' ? 'text-white font-semibold' : l.kind === 'err' ? 'text-red-300' : l.kind === 'sys' ? 'text-emerald-300' : ''}>{l.t || '\u00A0'}</div>)}
-                <div ref={end} />
-              </div>
-              <div className="flex items-center gap-2 px-3 py-2 bg-black/25">
-                <span className="text-white">&gt;</span>
-                <input id="gds-in" autoFocus autoComplete="off" spellCheck={false} value={input} onChange={(e) => setInput(e.target.value.toUpperCase())} placeholder="A20DECNBODXB*EK"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') { exec(input); setInput(''); setHi(-1); }
-                    if (e.key === 'ArrowUp') { const n = Math.min(hi + 1, cur.hist.length - 1); setHi(n); setInput(cur.hist[n] ?? ''); }
-                    if (e.key === 'ArrowDown') { const n = Math.max(hi - 1, -1); setHi(n); setInput(n < 0 ? '' : cur.hist[n]); }
-                    if (e.ctrlKey && e.key.toLowerCase() === 'w') { e.preventDefault(); patch(active, (x) => ({ ...x, lines: [] })); }
-                  }}
-                  className="flex-1 bg-transparent outline-none text-white placeholder:text-slate-500 caret-yellow-300" />
-              </div>
-            </section>
-
-            {/* PNR viewer */}
-            <section className="rounded-xl bg-white flex flex-col h-[70vh] overflow-hidden border border-slate-300">
-              <div className="px-3 py-1.5 text-[11px] bg-slate-100 border-b flex items-center justify-between text-slate-600"><span>PNR VIEWER · AREA {active}</span>
-                <span className={`px-2 py-0.5 rounded-full font-semibold ${pnr.cancelled ? 'bg-red-100 text-red-700' : pnr.tickets.length ? 'bg-emerald-100 text-emerald-700' : pnr.locator ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600'}`}>
-                  {pnr.cancelled ? 'CANCELLED' : pnr.tickets.length ? 'TICKETED' : pnr.locator ? 'HK · FILED' : pnr.segs.length || pnr.names.length ? 'IN PROGRESS' : 'EMPTY'}</span></div>
-              <div className="flex-1 overflow-auto p-3 text-sm space-y-3">
-                {!pnr.segs.length && !pnr.names.length && !pnr.locator && <p className="text-slate-400 text-center mt-10">No booking in this area.<br />Whatever you build in the terminal shows here.</p>}
-                {pnr.locator && <div className="flex items-baseline justify-between"><div><p className="text-[10px] uppercase text-slate-500">Record locator</p><p className="text-2xl font-bold tracking-widest font-mono">{pnr.locator}</p></div>{pnr.queue && <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">{pnr.queue}</span>}</div>}
-                {pnr.dirty && <p className="text-xs bg-amber-50 border border-amber-300 text-amber-800 rounded px-2 py-1">Unsaved changes: R.YOURNAME then ER (IR ignores them).</p>}
-                {pnr.names.length > 0 && <div><p className="text-[10px] uppercase text-slate-500 mb-1">Passengers</p>{pnr.names.map((n, i) => (
-                  <div key={i} className="flex justify-between border-b py-1"><span className="font-mono">{i + 1}. {n.text}</span><span className={`text-[10px] px-1.5 rounded ${n.type === 'ADT' ? 'bg-slate-100' : n.type === 'CNN' ? 'bg-sky-100 text-sky-700' : 'bg-pink-100 text-pink-700'}`}>{n.type === 'ADT' ? 'ADULT' : n.type === 'CNN' ? 'CHILD' : 'INFANT · no seat'}</span></div>))}</div>}
-                {pnr.segs.length > 0 && <div><p className="text-[10px] uppercase text-slate-500 mb-1">Itinerary</p>
-                  <table className="w-full text-xs font-mono"><tbody>{pnr.segs.map((g, i) => (
-                    <tr key={i} className="border-b"><td className="py-1">{i + 1}</td><td>{g.al}{g.no}</td><td>{g.cls}</td><td>{g.date}</td><td>{g.org}{g.dst}</td><td className={g.hk ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'}>{g.hk ? 'HK' : 'SS'}{g.pax}</td><td>{g.dep}-{g.arr}</td></tr>))}</tbody></table></div>}
-                {(pnr.phones.length > 0 || pnr.ticketing || pnr.rcvd) && <div className="text-xs font-mono space-y-0.5">{pnr.phones.map((x, i) => <p key={i}>P.{x}</p>)}{pnr.ticketing && <p>T.{pnr.ticketing}</p>}{pnr.rcvd && <p>R.{pnr.rcvd}</p>}</div>}
-                {pnr.filedFares.length > 0 && <div><p className="text-[10px] uppercase text-slate-500 mb-1">Filed fare (*FF)</p>{pnr.filedFares.map((f, i) => (
-                  <p key={i} className="text-xs font-mono flex justify-between"><span>{f.label} segs {f.segs.join('.')}</span><span><b className={f.status === 'G' ? 'text-emerald-600' : 'text-red-600'}>{f.status}</b> USD {f.total.toFixed(2)}</span></p>))}</div>}
-                {(pnr.np || pnr.si) && <div className="text-xs space-y-0.5">{pnr.np && <p><b>*NP</b> NP.VIEWTRIPITIN (fare hidden on the shared itinerary)</p>}{pnr.si && <p><b>*SI</b> {pnr.si.passport} · {pnr.si.mobile} · {pnr.si.email}</p>}</div>}
-                {pnr.tickets.length > 0 && <div><p className="text-[10px] uppercase text-slate-500 mb-1">Tickets</p>{pnr.tickets.map((t, i) => <p key={i} className="text-xs font-mono">{t}  {pnr.names[i]?.text}</p>)}</div>}
-                {(pnr.dividedFrom || pnr.dividedTo) && <p className="text-xs"><b>*DV</b> {pnr.dividedTo ? `divided to ${pnr.dividedTo}` : `divided from ${pnr.dividedFrom}`}</p>}
-                <div><p className="text-[10px] uppercase text-slate-500 mb-1 flex items-center gap-1"><History className="w-3 h-3" /> Recent PNRs</p>
-                  <div className="flex flex-wrap gap-1.5">{recent.map((r) => <button key={r.locator} onClick={() => exec('*' + r.locator)} className="text-xs font-mono px-2 py-1 rounded border hover:bg-slate-100" title={r.names.map((n) => n.text).join(' ; ')}>{r.locator} · {r.names[0]?.text.split('/')[0]}</button>)}{!recent.length && <span className="text-xs text-slate-400">None yet</span>}</div></div>
-              </div>
-              <div className="border-t bg-slate-50 p-2 flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" disabled={!pnr.locator || pnr.cancelled} onClick={() => setSsr({ passport: '', mobile: '', email: '' })}><UserCog className="w-4 h-4 mr-1" /> PNR · Edit special service</Button>
-                <Button size="sm" variant="outline" disabled={!queuedInStore} onClick={agentIssue}><BadgeCheck className="w-4 h-4 mr-1" /> IATA agent desk · issue</Button>
-                <Button size="sm" disabled={!tickets.length} onClick={share}><Printer className="w-4 h-4 mr-1" /> Share / print{tickets.length > 1 ? ` (${tickets.length})` : ''}</Button>
-              </div>
-=======
           <div className="bg-[#3a3a3a] rounded-t-xl flex items-center justify-center gap-2 px-3 pt-2 relative">
             {AREAS.map((a) => <button key={a} onClick={() => { setActive(a); patch(a, (x) => ({ ...x, visited: true })); }} className={tabClass(a)}>{a}</button>)}
             <span className="absolute right-3 top-2 text-[10px] text-white/50 hidden lg:block">Gray = here · Orange = active booking · Blue = visited</span>
@@ -329,7 +232,6 @@ const Training = () => {
                   if (e.key === 'ArrowDown') { e.preventDefault(); const n = Math.max(hi - 1, -1); setHi(n); setInput(n < 0 ? '' : cur.hist[n]); }
                   if (e.ctrlKey && e.key.toLowerCase() === 'w') { e.preventDefault(); patch(active, (x) => ({ ...x, lines: [] })); }
                 }} />
->>>>>>> 8cc3182 (committed)
             </section>
           </div>
         </main>

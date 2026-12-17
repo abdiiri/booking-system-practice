@@ -12,10 +12,7 @@ import { useBrand } from '@/hooks/useBrand';
 import ManageList, { uploadAsset } from '@/components/dashboard/ManageList';
 import Tickets from '@/components/dashboard/Tickets';
 import Students from '@/components/dashboard/Students';
-<<<<<<< HEAD
-=======
 import InstallButton from '@/components/InstallButton';
->>>>>>> 8cc3182 (committed)
 
 type Row = Record<string, any>;
 
